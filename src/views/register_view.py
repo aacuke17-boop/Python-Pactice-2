@@ -1,5 +1,6 @@
 import flet as ft
 from src.models import save_users, load_users, validate_email, validate_password
+import bcrypt
 
 COMMON_BUTTON = ft.ButtonStyle(
     shape=ft.RoundedRectangleBorder(
@@ -67,7 +68,7 @@ def view_register(page):
     )
 
     def sign_in():
-        users=load_users()
+        users = load_users()
 
         if not email_field.value or not password_field.value or not username_field.value:
             error_text.value = "Enter email, username and password."
@@ -83,17 +84,21 @@ def view_register(page):
 
         elif email_field.value in users:
             error_text.value = f"User with {email_field.value} email already exist. Try logging in."
-            error_message.visible=True
+            error_message.visible = True
 
         elif password_field.value != confirm_password_field.value:
-            error_text.value= "Passwords do not match."
+            error_text.value = "Passwords do not match."
             error_message.visible = True
 
         else:
-            loaded_users=load_users()
-            loaded_users[email_field.value]={
+            loaded_users = load_users()
+            hashed_pass = bcrypt.hashpw(
+                password_field.value.encode(),
+                bcrypt.gensalt()
+            ).decode()
+            loaded_users[email_field.value] = {
                 "username": username_field.value,
-                "password": password_field.value,
+                "password": hashed_pass,
             }
             save_users(loaded_users)
             page.session.store.set("User", email_field.value)
@@ -147,7 +152,7 @@ def view_register(page):
                             controls=[
                                 label_text,
                                 ft.Container(
-                                    padding=ft.Padding.only(top=8,bottom=24,left=16,right=16),
+                                    padding=ft.Padding.only(top=8, bottom=24, left=16, right=16),
                                     border_radius=8,
                                     bgcolor="#F06292",
                                     content=ft.Column(

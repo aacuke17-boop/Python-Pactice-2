@@ -1,3 +1,4 @@
+import bcrypt
 import flet as ft
 from src.models import load_users
 
@@ -64,7 +65,10 @@ def view_login(page):
 
     def login():
         users = load_users()
-        if email_field.value in users and password_field.value == users[email_field.value]["password"]:
+        if email_field.value in users and bcrypt.checkpw(
+                password_field.value.encode(),
+                users[email_field.value]["password"].encode()
+        ):
             page.session.store.set("User", email_field.value)
             page.run_task(go_to_main)
 
@@ -79,7 +83,10 @@ def view_login(page):
             error_text.value = f"Sorry, user with {email_field.value} email doesn't exist."
             error_message.visible = True
 
-        elif password_field.value not in users[email_field.value]["password"]:
+        elif not bcrypt.checkpw(
+                password_field.value.encode(),
+                users[email_field.value]["password"].encode()
+        ):
             error_text.value = f"Incorrect password."
             error_message.visible = True
 
