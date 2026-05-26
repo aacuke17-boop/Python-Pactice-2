@@ -1,6 +1,5 @@
 import flet as ft
-from src.models import save_users, load_users
-import re
+from src.models import save_users, load_users, validate_email, validate_password
 
 COMMON_BUTTON = ft.ButtonStyle(
     shape=ft.RoundedRectangleBorder(
@@ -69,15 +68,17 @@ def view_register(page):
 
     def sign_in():
         users=load_users()
-        if not re.match(r"^\w+@\w+\.\w+$", email_field.value):
-            error_text.value = "Enter a valid email address"
-            error_message.visible = True
-        elif not email_field.value or not password_field.value or not username_field.value or not confirm_password_field.value:
-            error_text.value = "Enter email, password and username."
+
+        if not email_field.value or not password_field.value or not username_field.value:
+            error_text.value = "Enter email, username and password."
             error_message.visible = True
 
-        elif len(password_field.value) <8 or not re.match(r"\d+", password_field.value):
-            error_text.value = f"Password is too weak.\nPassword must contain at least 8 characters and a number."
+        elif not validate_email(email_field.value):
+            error_text.value = "Enter a valid email address"
+            error_message.visible = True
+
+        elif not validate_password(password_field.value):
+            error_text.value = f"Password must contain at least 8 characters, a number and a letter."
             error_message.visible = True
 
         elif email_field.value in users:
@@ -88,7 +89,7 @@ def view_register(page):
             error_text.value= "Passwords do not match."
             error_message.visible = True
 
-        elif email_field.value not in users:
+        else:
             loaded_users=load_users()
             loaded_users[email_field.value]={
                 "username": username_field.value,
@@ -107,9 +108,7 @@ def view_register(page):
         style=COMMON_BUTTON,
     )
 
-    error_text = ft.Text(
-        value=""
-    )
+    error_text = ft.Text()
 
     error_message = ft.Container(
         bgcolor=ft.Colors.RED_600,
