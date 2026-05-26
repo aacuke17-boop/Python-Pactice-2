@@ -41,13 +41,17 @@ def view_register(page):
         **tf_style,
         input_filter=ft.InputFilter(
             allow=True,
-            regex_string=r"^[\w]*$",
+            regex_string=r"^[\w\s]*$",
             replacement_string=""),
     )
 
     email_field = ft.TextField(
         label="Email",
         **tf_style,
+        input_filter=ft.InputFilter(
+            allow=True,
+            regex_string=r"^[\w@.]*$",
+            replacement_string=""),
     )
 
     password_field = ft.TextField(
@@ -55,7 +59,7 @@ def view_register(page):
         **tf_style,
         input_filter=ft.InputFilter(
             allow=True,
-            regex_string=r"^[\w]*$",
+            regex_string=r"^[\w!@#$%*]*$",
             replacement_string=""),
     )
     confirm_password_field = ft.TextField(
@@ -63,32 +67,31 @@ def view_register(page):
         **tf_style,
         input_filter=ft.InputFilter(
             allow=True,
-            regex_string=r"^[\w]*$",
+            regex_string=r"^[\w!@#$%*]*$",
             replacement_string=""),
     )
 
     def sign_in():
         users = load_users()
+        error_message.visible = True
 
         if not email_field.value or not password_field.value or not username_field.value:
             error_text.value = "Enter email, username and password."
-            error_message.visible = True
 
         elif not validate_email(email_field.value):
             error_text.value = "Enter a valid email address"
-            error_message.visible = True
 
         elif not validate_password(password_field.value):
             error_text.value = f"Password must contain at least 8 characters, a number and a letter."
-            error_message.visible = True
 
         elif email_field.value in users:
             error_text.value = f"User with {email_field.value} email already exist. Try logging in."
-            error_message.visible = True
 
         elif password_field.value != confirm_password_field.value:
             error_text.value = "Passwords do not match."
-            error_message.visible = True
+
+        elif len(username_field.value) >= 3:
+            error_text.value = "Username must contain at least 3 characters."
 
         else:
             loaded_users = load_users()

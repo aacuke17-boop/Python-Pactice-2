@@ -37,14 +37,18 @@ def view_login(page):
 
     email_field = ft.TextField(
         label="Email",
-        **tf_style
+        **tf_style,
+        input_filter=ft.InputFilter(
+            allow=True,
+            regex_string=r"^[\w@.]*$",
+            replacement_string=""),
     )
     password_field = ft.TextField(
         label="Password",
         **tf_style,
         input_filter=ft.InputFilter(
             allow=True,
-            regex_string=r"^[\w]*$",
+            regex_string=r"^[\w!@#$%*]*$",
             replacement_string=""),
         password=True,
         can_reveal_password=True,
@@ -65,6 +69,8 @@ def view_login(page):
 
     def login():
         users = load_users()
+        error_message.visible = True
+
         if email_field.value in users and bcrypt.checkpw(
                 password_field.value.encode(),
                 users[email_field.value]["password"].encode()
@@ -77,18 +83,16 @@ def view_login(page):
             error_text.value = (f"Please enter your{" email" if not email_field.value else ""}"
                                 f"{" and" if not email_field.value and not password_field.value else ""}"
                                 f"{" password" if not password_field.value else ""}.")
-            error_message.visible = True
+
 
         elif email_field.value not in users or email_field.value == "01":
             error_text.value = f"Sorry, user with {email_field.value} email doesn't exist."
-            error_message.visible = True
 
         elif not bcrypt.checkpw(
                 password_field.value.encode(),
                 users[email_field.value]["password"].encode()
         ):
             error_text.value = f"Incorrect password."
-            error_message.visible = True
 
     login_button = ft.Button(
         content=ft.Text("Login", style=COMMON_TEXT),
