@@ -225,7 +225,11 @@ def view_edit(page, form):
 
         controls=[
             ft.Container(
-                bgcolor="#F594B4",
+                image=ft.DecorationImage(
+                    src="Dotted_pattern.jpg",
+                    scale=10,
+                    repeat=ft.ImageRepeat.REPEAT,
+                ),
                 expand=True,
                 content=ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH,

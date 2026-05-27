@@ -145,7 +145,11 @@ def view_pass(page, form):
                             content=ft.Column(
                                 controls=[
                                              ft.Container(
-                                                 bgcolor="#ED407A",
+                                                 image=ft.DecorationImage(
+                                                     src="Dotted_pattern_dark.jpg",
+                                                     scale=10,
+                                                     repeat=ft.ImageRepeat.REPEAT,
+                                                 ),
                                                  expand=True,
                                                  border_radius=8,
                                                  padding=16,
@@ -168,7 +172,7 @@ def view_pass(page, form):
                 ft.Row(
                     alignment=ft.MainAxisAlignment.END,
                     controls=[
-                        submit_button := ft.Button(content=ft.Text(value="Submit", style=COMMON_TEXT),
+                        submit_button := ft.Button(content=ft.Text(value="Submit results", style=COMMON_TEXT),
                                                    on_click=calculate_result, style=COMMON_BUTTON),
                     ]
                 )
@@ -185,7 +189,11 @@ def view_pass(page, form):
         controls=[
 
             ft.Container(
-                bgcolor="#F594B4",
+                image=ft.DecorationImage(
+                    src="Dotted_pattern.jpg",
+                    scale=10,
+                    repeat=ft.ImageRepeat.REPEAT,
+                ),
                 expand=True,
                 content=ft.Column(
                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -215,7 +223,7 @@ def view_pass(page, form):
                                         )
                                     ],
                                 ),
-                                ft.Divider(),
+                                ft.Divider(height=0, color="#D85984", thickness=2),
                                 form_container,
                             ]
                         )

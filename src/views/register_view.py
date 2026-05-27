@@ -167,6 +167,7 @@ def view_register(page):
                                                 content=ft.IconButton(
                                                     icon=ft.Icons.ARROW_BACK,
                                                     on_click=go_to_start,
+                                                    icon_color="#FFC9D6",
                                                 )
                                             ),
                                             username_field,
