@@ -118,67 +118,85 @@ def view_pass(page, form):
         page.show_dialog(result_modal if loaded_form["is_test"] else redeemed_modal)
         save_results(loaded_results)
 
-    form_container = ft.Container(
-        expand=True,
-        clip_behavior=ft.ClipBehavior.HARD_EDGE,
-        padding=ft.Padding.only(left=64, right=64, bottom=8, top=0),
-        content=ft.Column(
-            scroll=ft.ScrollMode.AUTO,
-            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    if loaded_form["questions"]:
+        form_container = ft.Container(
+            expand=True,
+            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            padding=ft.Padding.only(left=64, right=64, bottom=8, top=0),
+            content=ft.Column(
+                scroll=ft.ScrollMode.AUTO,
+                horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                controls=[
+                    ft.Container(
+                        padding=16,
+                        border_radius=8,
+                        bgcolor="#FF6BA1",
+                        content=ft.Text(
+                            value=loaded_form["name"],
+                            style=COMMON_TEXT,
+                            size=32,
+                        )
+                    ),
+                    questions_column := ft.Column(
+                        controls=[
+                            ft.Container(
+                                bgcolor="#F06292",
+                                border_radius=8,
+                                padding=16,
+                                content=ft.Column(
+                                    controls=[
+                                                 ft.Container(
+                                                     image=ft.DecorationImage(
+                                                         src="Dotted_pattern_dark.jpg",
+                                                         scale=10,
+                                                         repeat=ft.ImageRepeat.REPEAT,
+                                                     ),
+                                                     expand=True,
+                                                     border_radius=8,
+                                                     padding=16,
+                                                     content=ft.Row(
+                                                         [
+                                                             ft.Text(
+                                                                 value=question["question"],
+                                                                 style=COMMON_TEXT,
+                                                             )
+                                                         ]
+                                                     )
+                                                 ),
+                                             ] + [ft.Checkbox(label=answer, data=answer in question["correct_answers"],
+                                                              **cb_style) for
+                                                  answer in question["answers"]]
+                                )
+                            ) for question in loaded_form["questions"]
+                        ]
+                    ),
+                    ft.Row(
+                        alignment=ft.MainAxisAlignment.END,
+                        controls=[
+                            submit_button := ft.Button(content=ft.Text(value="Submit results", style=COMMON_TEXT),
+                                                       on_click=calculate_result, style=COMMON_BUTTON),
+                        ]
+                    )
+                ]
+            )
+        )
+    else:
+        form_container = ft.Row(
+            expand=True,
+            alignment=ft.MainAxisAlignment.CENTER,
             controls=[
                 ft.Container(
                     padding=16,
-                    border_radius=8,
-                    bgcolor="#FF6BA1",
                     content=ft.Text(
-                        value=loaded_form["name"],
+                        value="This form has no questions in it.\nTry adding questions with editor.",
                         style=COMMON_TEXT,
-                        size=32,
-                    )
-                ),
-                questions_column := ft.Column(
-                    controls=[
-                        ft.Container(
-                            bgcolor="#F06292",
-                            border_radius=8,
-                            padding=16,
-                            content=ft.Column(
-                                controls=[
-                                             ft.Container(
-                                                 image=ft.DecorationImage(
-                                                     src="Dotted_pattern_dark.jpg",
-                                                     scale=10,
-                                                     repeat=ft.ImageRepeat.REPEAT,
-                                                 ),
-                                                 expand=True,
-                                                 border_radius=8,
-                                                 padding=16,
-                                                 content=ft.Row(
-                                                     [
-                                                         ft.Text(
-                                                             value=question["question"],
-                                                             style=COMMON_TEXT,
-                                                         )
-                                                     ]
-                                                 )
-                                             ),
-                                         ] + [ft.Checkbox(label=answer, data=answer in question["correct_answers"],
-                                                          **cb_style) for
-                                              answer in question["answers"]]
-                            )
-                        ) for question in loaded_form["questions"]
-                    ]
-                ),
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.END,
-                    controls=[
-                        submit_button := ft.Button(content=ft.Text(value="Submit results", style=COMMON_TEXT),
-                                                   on_click=calculate_result, style=COMMON_BUTTON),
-                    ]
+                        size=24,
+                    ),
+                    border_radius=8,
+                    bgcolor=ft.Colors.RED_600,
                 )
             ]
         )
-    )
 
     return ft.View(
 
