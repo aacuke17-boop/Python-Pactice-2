@@ -1,5 +1,6 @@
 import flet as ft
-from src.models.work_with_json import load_tests, save_tests
+from src.models import load_tests, save_tests
+from src.models import validate_save_form
 
 COMMON_BUTTON = ft.ButtonStyle(
     shape=ft.RoundedRectangleBorder(
@@ -45,34 +46,46 @@ def view_edit(page, form):
         page.session.store.remove("User")
 
     def save_form():
-        loaded_tests = load_tests()
-        loaded_tests[form] = {
-            "name": form_name_textfield.value,
-            "is_test": is_test_checkbox.value,
-            "questions": [
-                {
-                    "question": q.content.controls[0].controls[0].value,
-                    "answers": {
-                        ca.label: ca.label.lower() for ca in q.content.controls[1:-2] if "Checkbox" in str(ca)
-                    },
-                    "correct_answers": [
-                        ca.label for ca in q.content.controls[1:-2] if "Checkbox" in str(ca) and ca.value
-                    ] if is_test_checkbox.value else []
-                } for q in form_container.content.controls[1:-1]
-            ],
-            "creator": loaded_tests[form]["creator"],
-        }
-        save_tests(loaded_tests)
-        page.show_dialog(
-            ft.SnackBar(
-                content=ft.Text(
-                    value=f"{loaded_tests[form]['name']} successfully saved.",
-                    style=COMMON_TEXT,
-                ),
-                duration=1000,
-                bgcolor="#FF6BA1",
+        if not validate_save_form(form_container):
+            loaded_tests = load_tests()
+            loaded_tests[form] = {
+                "name": form_name_textfield.value,
+                "is_test": is_test_checkbox.value,
+                "questions": [
+                    {
+                        "question": q.content.controls[0].controls[0].value,
+                        "answers": {
+                            ca.label: ca.label.lower() for ca in q.content.controls[1:-2] if "Checkbox" in str(ca)
+                        },
+                        "correct_answers": [
+                            ca.label for ca in q.content.controls[1:-2] if "Checkbox" in str(ca) and ca.value
+                        ] if is_test_checkbox.value else []
+                    } for q in form_container.content.controls[1:-1]
+                ],
+                "creator": loaded_tests[form]["creator"],
+            }
+            save_tests(loaded_tests)
+            page.show_dialog(
+                ft.SnackBar(
+                    content=ft.Text(
+                        value=f"{loaded_tests[form]['name']} successfully saved.",
+                        style=COMMON_TEXT,
+                    ),
+                    duration=1000,
+                    bgcolor="#FF6BA1",
+                )
             )
-        )
+        else:
+            page.show_dialog(
+                ft.SnackBar(
+                    content=ft.Text(
+                        value=validate_save_form(form_container),
+                        style=COMMON_TEXT,
+                    ),
+                    duration=1000,
+                    bgcolor=ft.Colors.RED_600,
+                )
+            )
 
     def turn_answers(e):  # Works
         # for every question container
@@ -125,6 +138,7 @@ def view_edit(page, form):
                             value="Right answers",
                             style=COMMON_TEXT,
                         ),
+                        visible=is_test_checkbox.value,
                         on_click=turn_answers,
                         style=COMMON_BUTTON,
                     )
