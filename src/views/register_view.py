@@ -90,7 +90,7 @@ def view_register(page):
         elif password_field.value != confirm_password_field.value:
             error_text.value = "Passwords do not match."
 
-        elif len(username_field.value) >= 3:
+        elif len(username_field.value) <= 3:
             error_text.value = "Username must contain at least 3 characters."
 
         else:
